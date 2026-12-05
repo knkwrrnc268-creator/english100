@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Gentleman English 100</title>
+<style>
+:root{--bg:#14110f;--card:#1f1a17;--card2:#2a231f;--line:#3a312b;--text:#f3ebe0;--mute:#b3a597;--gold:#d4a84b;--gold2:#f0cf86;--ok:#7fb685}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+body{padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+h1{font-size:26px;color:var(--gold2);letter-spacing:.3px}
+.sub{color:var(--mute);font-size:14px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;color:var(--gold2);font-family:Georgia,serif}
+.stat span{font-size:12px;color:var(--mute)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.btn{background:var(--gold);color:#241b0b;font-weight:700;padding:13px 18px;border-radius:14px;width:100%;font-size:16px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+.btn:active{transform:scale(.98)}
+.btn.done{background:var(--ok);color:#10200f}
+.phrase{border-top:1px solid var(--line);padding:14px 0}
+.phrase:first-of-type{border-top:0}
+.en{font-family:Georgia,serif;font-size:21px;color:var(--gold2)}
+.pr{color:var(--text);font-size:15px;margin-top:2px}
+.th{color:var(--mute);font-size:14px}
+.spk{display:flex;gap:8px;margin-top:10px}
+.spk button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.spk button:active{background:var(--line)}
+.tipbox{background:#2b2214;border:1px solid #5a4620;border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
+.tipbox b{color:var(--gold2)}
+.stage{margin-top:22px}
+.stage h3{font-size:17px}
+.stage p{margin:2px 0 8px;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;position:relative}
+.day.done{background:#233326;border-color:#3d6a43;color:var(--ok)}
+.day.cur{border-color:var(--gold);box-shadow:0 0 0 2px #d4a84b55}
+.day.lock{opacity:.45}
+nav{position:fixed;left:0;right:0;bottom:0;background:#14110fee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
+nav button{flex:1;max-width:200px;background:transparent;color:var(--mute);padding:8px;border-radius:12px;font-size:12px}
+nav button.on{color:var(--gold2);background:var(--card)}
+nav .ic{font-size:20px;display:block}
+.chal{margin-top:14px}
+.chal h3{font-size:15px;color:var(--gold2)}
+.chal p{margin:4px 0 0;font-size:15px}
+.back{background:none;color:var(--mute);padding:4px 0;font-size:14px;margin-bottom:6px}
+.pill{display:inline-block;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav>
+  <button data-go="#/" id="n-home"><span class="ic">🏠</span>วันนี้</button>
+  <button data-go="#/map" id="n-map"><span class="ic">🗺️</span>แผนที่ 100 วัน</button>
+  <button data-go="#/me" id="n-me"><span class="ic">📊</span>ความคืบหน้า</button>
+</nav>
+<script src="data.js"></script>
+<script>
+const KEY="landa100.v1";
+const store=(()=>{
+  let s={done:[],last:"",streak:0,best:0};
+  try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(s,JSON.parse(r))}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+  return {get:()=>s,save};
+})();
+const $=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+const app=document.getElementById("app");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayDiff=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const isDone=n=>store.get().done.includes(n);
+const nextDay=()=>{for(let i=1;i<=100;i++) if(!isDone(i)) return i; return 100};
+const stageOf=n=>STAGES[Math.floor((n-1)/10)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function pickVoice(){
+  const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  return v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
+}
+function speak(text,rate){
+  if(window.AndroidTTS){window.AndroidTTS.speak(text,rate);return}
+  if(!("speechSynthesis" in window)){alert("เครื่องนี้ยังไม่รองรับเสียงอ่านภาษาอังกฤษ");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB";u.rate=rate;u.pitch=0.95;
+  const v=pickVoice();if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=()=>{}}
+
+function markDone(n){
+  const s=store.get();
+  if(!s.done.includes(n)) s.done.push(n);
+  const t=today();
+  if(s.last!==t){
+    s.streak=(s.last&&dayDiff(s.last,t)===1)?s.streak+1:1;
+    s.last=t;
+    s.best=Math.max(s.best||0,s.streak);
+  }
+  store.save();
+}
+function currentStreak(){
+  const s=store.get();
+  if(!s.last) return 0;
+  return dayDiff(s.last,today())<=1?s.streak:0;
+}
+
+function viewHome(){
+  const n=nextDay(),done=store.get().done.length;
+  const L=LESSONS[n-1],st=stageOf(n);
+  app.innerHTML="";
+  app.append($(`<div><h1>Gentleman English</h1><div class="sub">ฝึกพูดแบบสุภาพบุรุษผู้เฉียบคม · วัน 0 → 100</div></div>`));
+  app.append($(`<div class="stats">
+    <div class="stat"><b>${done}/100</b><span>วันที่เรียนแล้ว</span></div>
+    <div class="stat"><b>${currentStreak()}🔥</b><span>วันติดต่อกัน</span></div>
+    <div class="stat"><b>${st.n}/10</b><span>ด่านปัจจุบัน</span></div></div>`));
+  const c=$(`<div class="card"><span class="pill">ด่าน ${st.n} · ${esc(st.name)}</span>
+    <h2 style="margin-top:8px;font-size:22px">${done>=100?"จบหลักสูตรแล้ว 🎉":"วันที่ "+n+": "+esc(L.title)}</h2>
+    <div class="sub">${esc(st.desc)}</div>
+    <div class="bar"><i style="width:${done}%"></i></div>
+    <div style="margin-top:14px"><button class="btn" id="go">${done>=100?"ทบทวนวันที่ 100":"เริ่มบทเรียนวันนี้"}</button></div></div>`);
+  app.append(c);
+  c.querySelector("#go").onclick=()=>location.hash="#/day/"+n;
+  app.append($(`<div class="tipbox"><b>เคล็ดลับของด่านนี้</b><br>${esc(st.tip)}</div>`));
+  app.append($(`<div class="note">แนะนำ: เรียนวันละ 1 บท ประมาณ 10 นาที พูดออกเสียงทุกประโยคอย่างน้อย 5 รอบ</div>`));
+}
+
+function viewMap(){
+  const n=nextDay();
+  app.innerHTML="";
+  app.append($(`<div><h1>แผนที่ 100 วัน</h1><div class="sub">แตะวันใดก็ได้เพื่อเปิดบทเรียน</div></div>`));
+  STAGES.forEach((st,i)=>{
+    let g="";
+    for(let d=i*10+1;d<=i*10+10;d++){
+      const cls=["day",isDone(d)?"done":"",d===n?"cur":""].join(" ");
+      g+=`<button class="${cls}" data-d="${d}">${isDone(d)?"✓":d}</button>`;
+    }
+    const el=$(`<div class="stage"><h3>ด่าน ${st.n}: ${esc(st.name)}</h3><p>${esc(st.desc)}</p><div class="grid">${g}</div></div>`);
+    el.querySelectorAll(".day").forEach(b=>b.onclick=()=>location.hash="#/day/"+b.dataset.d);
+    app.append(el);
+  });
+}
+
+function viewDay(n){
+  n=Math.max(1,Math.min(100,parseInt(n)||1));
+  const L=LESSONS[n-1],st=stageOf(n);
+  app.innerHTML="";
+  const back=$(`<button class="back">← กลับ</button>`);back.onclick=()=>history.length>1?history.back():(location.hash="#/");
+  app.append(back);
+  app.append($(`<div><span class="pill">ด่าน ${st.n} · ${esc(st.name)}</span><h1 style="margin-top:8px">วันที่ ${n}: ${esc(L.title)}</h1></div>`));
+  const card=$(`<div class="card"></div>`);
+  L.p.forEach(p=>{
+    const el=$(`<div class="phrase"><div class="en">${esc(p[0])}</div><div class="pr">อ่านว่า: ${esc(p[1])}</div><div class="th">${esc(p[2])}</div>
+      <div class="spk"><button data-r="0.9">🔊 ปกติ</button><button data-r="0.55">🐢 ช้า (สไตล์ Landa)</button></div></div>`);
+    el.querySelectorAll("button").forEach(b=>b.onclick=()=>speak(p[0],parseFloat(b.dataset.r)));
+    card.append(el);
+  });
+  app.append(card);
+  app.append($(`<div class="card chal"><h3>ภารกิจวันนี้</h3><p>${esc(L.challenge)}</p></div>`));
+  app.append($(`<div class="tipbox"><b>เคล็ดลับ</b><br>${esc(st.tip)}</div>`));
+  const done=isDone(n);
+  const b=$(`<div style="margin-top:16px"><button class="btn ${done?"done":""}" id="ok">${done?"เรียนวันนี้แล้ว ✓":"เรียนวันนี้เสร็จแล้ว"}</button></div>`);
+  b.querySelector("#ok").onclick=()=>{markDone(n);if(n<100)location.hash="#/day/"+(n+1);else location.hash="#/me"};
+  app.append(b);
+  const nav=$(`<div class="row" style="margin-top:10px"><button class="btn ghost" id="pv">← วันก่อน</button><button class="btn ghost" id="nx">วันถัดไป →</button></div>`);
+  nav.querySelector("#pv").onclick=()=>location.hash="#/day/"+Math.max(1,n-1);
+  nav.querySelector("#nx").onclick=()=>location.hash="#/day/"+Math.min(100,n+1);
+  app.append(nav);
+}
+
+function viewMe(){
+  const s=store.get(),done=s.done.length;
+  app.innerHTML="";
+  app.append($(`<div><h1>ความคืบหน้า</h1><div class="sub">สรุปการฝึกของคุณ</div></div>`));
+  app.append($(`<div class="card"><div class="row"><div><div class="sub">ทำแล้ว</div><h2>${done} / 100 วัน</h2></div><div class="sp"></div><div style="text-align:right"><div class="sub">สถิติสูงสุดติดต่อกัน</div><h2>${s.best||0} วัน</h2></div></div><div class="bar"><i style="width:${done}%"></i></div></div>`));
+  let rows="";
+  STAGES.forEach((st,i)=>{const c=LESSONS.slice(i*10,i*10+10).filter((_,k)=>isDone(i*10+k+1)).length;
+    rows+=`<div style="margin-top:12px"><div class="row"><div>ด่าน ${st.n} ${esc(st.name)}</div><div class="sp"></div><div class="sub">${c}/10</div></div><div class="bar"><i style="width:${c*10}%"></i></div></div>`});
+  app.append($(`<div class="card">${rows}</div>`));
+  const r=$(`<div style="margin-top:16px"><button class="btn ghost" id="rs">ล้างความคืบหน้าทั้งหมด</button></div>`);
+  r.querySelector("#rs").onclick=()=>{if(confirm("ล้างความคืบหน้าทั้งหมดและเริ่มใหม่ที่วันที่ 1 ใช่ไหม")){store.get().done=[];store.get().streak=0;store.get().last="";store.save();viewMe()}};
+  app.append(r);
+}
+
+function route(){
+  const h=location.hash||"#/";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
+  let m;
+  if((m=h.match(/^#\/day\/(\d+)/))){viewDay(m[1]);document.getElementById("n-map").classList.add("on")}
+  else if(h==="#/map"){viewMap();document.getElementById("n-map").classList.add("on")}
+  else if(h==="#/me"){viewMe();document.getElementById("n-me").classList.add("on")}
+  else{viewHome();document.getElementById("n-home").classList.add("on")}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+window.addEventListener("hashchange",route);
+route();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
